@@ -125,6 +125,7 @@ if(ROS_EDITION STREQUAL "ROS1")
     src/lds.cpp
     src/lds_lidar.cpp
     src/lddc.cpp
+    src/pointcloud2_downsample.cpp
     src/livox_ros_driver2.cpp
 
     src/comm/comm.cpp
@@ -261,6 +262,7 @@ else(ROS_EDITION STREQUAL "ROS2")
   ament_auto_add_library(${PROJECT_NAME} SHARED
     src/livox_ros_driver2.cpp
     src/lddc.cpp
+    src/pointcloud2_downsample.cpp
     src/driver_node.cpp
     src/lds.cpp
     src/lds_lidar.cpp
@@ -319,6 +321,7 @@ else(ROS_EDITION STREQUAL "ROS2")
 
   if(BUILD_TESTING)
     find_package(ament_lint_auto REQUIRED)
+    find_package(ament_cmake_gtest REQUIRED)
     # the following line skips the linter which checks for copyrights
     # uncomment the line when a copyright and license is not present in all source files
     #set(ament_cmake_copyright_FOUND TRUE)
@@ -326,6 +329,16 @@ else(ROS_EDITION STREQUAL "ROS2")
     # uncomment the line when this package is not in a git repo
     #set(ament_cmake_cpplint_FOUND TRUE)
     ament_lint_auto_find_test_dependencies()
+
+    ament_add_gtest(test_pointcloud2_downsample
+      test/test_pointcloud2_downsample.cpp
+    )
+    if(TARGET test_pointcloud2_downsample)
+      target_link_libraries(test_pointcloud2_downsample ${PROJECT_NAME})
+      target_include_directories(test_pointcloud2_downsample PRIVATE
+        src
+      )
+    endif()
   endif()
 
   ament_auto_package(INSTALL_TO_SHARE

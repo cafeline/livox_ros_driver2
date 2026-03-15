@@ -55,6 +55,7 @@ int main(int argc, char **argv) {
   int multi_topic = 0;
   int data_src = kSourceRawLidar;
   double publish_freq  = 10.0; /* Hz */
+  int downsample_step  = 1;
   int output_type      = kOutputToRos;
   std::string frame_id = "livox_frame";
   bool lidar_bag = true;
@@ -64,6 +65,7 @@ int main(int argc, char **argv) {
   livox_node.GetNode().getParam("multi_topic", multi_topic);
   livox_node.GetNode().getParam("data_src", data_src);
   livox_node.GetNode().getParam("publish_freq", publish_freq);
+  livox_node.GetNode().getParam("downsample_step", downsample_step);
   livox_node.GetNode().getParam("output_data_type", output_type);
   livox_node.GetNode().getParam("frame_id", frame_id);
   livox_node.GetNode().getParam("enable_lidar_bag", lidar_bag);
@@ -79,11 +81,16 @@ int main(int argc, char **argv) {
     publish_freq = publish_freq;
   }
 
+  if (downsample_step < 1) {
+    downsample_step = 1;
+  }
+
   livox_node.future_ = livox_node.exit_signal_.get_future();
 
   /** Lidar data distribute control and lidar data source set */
   livox_node.lddc_ptr_ = std::make_unique<Lddc>(xfer_format, multi_topic, data_src, output_type,
-                        publish_freq, frame_id, lidar_bag, imu_bag);
+                        publish_freq, frame_id, static_cast<uint32_t>(downsample_step),
+                        lidar_bag, imu_bag);
   livox_node.lddc_ptr_->SetRosNode(&livox_node);
 
   if (data_src == kSourceRawLidar) {
@@ -125,6 +132,7 @@ DriverNode::DriverNode(const rclcpp::NodeOptions & node_options)
   int multi_topic = 0;
   int data_src = kSourceRawLidar;
   double publish_freq = 10.0; /* Hz */
+  int downsample_step = 1;
   int output_type = kOutputToRos;
   std::string frame_id;
 
@@ -132,6 +140,7 @@ DriverNode::DriverNode(const rclcpp::NodeOptions & node_options)
   this->declare_parameter("multi_topic", 0);
   this->declare_parameter("data_src", data_src);
   this->declare_parameter("publish_freq", 10.0);
+  this->declare_parameter("downsample_step", 1);
   this->declare_parameter("output_data_type", output_type);
   this->declare_parameter("frame_id", "frame_default");
   this->declare_parameter("user_config_path", "path_default");
@@ -142,6 +151,7 @@ DriverNode::DriverNode(const rclcpp::NodeOptions & node_options)
   this->get_parameter("multi_topic", multi_topic);
   this->get_parameter("data_src", data_src);
   this->get_parameter("publish_freq", publish_freq);
+  this->get_parameter("downsample_step", downsample_step);
   this->get_parameter("output_data_type", output_type);
   this->get_parameter("frame_id", frame_id);
 
@@ -153,10 +163,16 @@ DriverNode::DriverNode(const rclcpp::NodeOptions & node_options)
     publish_freq = publish_freq;
   }
 
+  if (downsample_step < 1) {
+    downsample_step = 1;
+  }
+
   future_ = exit_signal_.get_future();
 
   /** Lidar data distribute control and lidar data source set */
-  lddc_ptr_ = std::make_unique<Lddc>(xfer_format, multi_topic, data_src, output_type, publish_freq, frame_id);
+  lddc_ptr_ = std::make_unique<Lddc>(xfer_format, multi_topic, data_src, output_type,
+                                     publish_freq, frame_id,
+                                     static_cast<uint32_t>(downsample_step));
   lddc_ptr_->SetRosNode(this);
 
   if (data_src == kSourceRawLidar) {
