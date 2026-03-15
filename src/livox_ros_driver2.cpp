@@ -55,8 +55,8 @@ int main(int argc, char **argv) {
   int multi_topic = 0;
   int data_src = kSourceRawLidar;
   double publish_freq  = 10.0; /* Hz */
-  int downsample_step  = 1;
-  int max_pointcloud2_points = 0;
+  int downsample_step  = 5;
+  int max_pointcloud2_points = 300;
   int output_type      = kOutputToRos;
   std::string frame_id = "livox_frame";
   bool lidar_bag = true;

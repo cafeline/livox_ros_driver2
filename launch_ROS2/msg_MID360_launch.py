@@ -9,6 +9,7 @@ xfer_format   = 0    # 0-Pointcloud2(PointXYZRTL), 1-customized pointcloud forma
 multi_topic   = 0    # 0-All LiDARs share the same topic, 1-One LiDAR one topic
 data_src      = 0    # 0-lidar, others-Invalid data src
 publish_freq  = 10.0 # freqency of publish, 5.0, 10.0, 20.0, 50.0, etc.
+max_pointcloud2_points = 2000 # 0 means no limit
 output_type   = 0
 frame_id      = 'livox_frame'
 lvx_file_path = '/home/livox/livox_test.lvx'
@@ -24,6 +25,7 @@ livox_ros2_params = [
     {"multi_topic": multi_topic},
     {"data_src": data_src},
     {"publish_freq": publish_freq},
+    {"max_pointcloud2_points": max_pointcloud2_points},
     {"output_data_type": output_type},
     {"frame_id": frame_id},
     {"lvx_file_path": lvx_file_path},
