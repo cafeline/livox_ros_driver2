@@ -31,7 +31,7 @@ StoragePacket MakePacket(std::size_t point_count) {
 
 TEST(Pointcloud2Downsample, KeepAllWhenStepIsOne) {
   const StoragePacket pkg = MakePacket(5);
-  const auto out = BuildDownsampledLivoxPoints(pkg, 1);
+  const auto out = BuildDownsampledLivoxPoints(pkg, 1, 0);
 
   ASSERT_EQ(out.size(), 5u);
   EXPECT_FLOAT_EQ(out[0].x, 0.0f);
@@ -40,7 +40,7 @@ TEST(Pointcloud2Downsample, KeepAllWhenStepIsOne) {
 
 TEST(Pointcloud2Downsample, KeepEverySecondPointWhenStepIsTwo) {
   const StoragePacket pkg = MakePacket(5);
-  const auto out = BuildDownsampledLivoxPoints(pkg, 2);
+  const auto out = BuildDownsampledLivoxPoints(pkg, 2, 0);
 
   ASSERT_EQ(out.size(), 3u);
   EXPECT_FLOAT_EQ(out[0].x, 0.0f);
@@ -50,7 +50,7 @@ TEST(Pointcloud2Downsample, KeepEverySecondPointWhenStepIsTwo) {
 
 TEST(Pointcloud2Downsample, TreatZeroStepAsOne) {
   const StoragePacket pkg = MakePacket(4);
-  const auto out = BuildDownsampledLivoxPoints(pkg, 0);
+  const auto out = BuildDownsampledLivoxPoints(pkg, 0, 0);
 
   ASSERT_EQ(out.size(), 4u);
   EXPECT_EQ(NormalizeDownsampleStep(0), 1u);
@@ -60,10 +60,40 @@ TEST(Pointcloud2Downsample, RespectPointsNumLimit) {
   StoragePacket pkg = MakePacket(5);
   pkg.points_num = 3;
 
-  const auto out = BuildDownsampledLivoxPoints(pkg, 1);
+  const auto out = BuildDownsampledLivoxPoints(pkg, 1, 0);
 
   ASSERT_EQ(out.size(), 3u);
   EXPECT_FLOAT_EQ(out[2].x, 2.0f);
+}
+
+TEST(Pointcloud2Downsample, LimitByMaxPointCount) {
+  const StoragePacket pkg = MakePacket(10);
+  const auto out = BuildDownsampledLivoxPoints(pkg, 1, 4);
+
+  ASSERT_EQ(out.size(), 4u);
+  EXPECT_FLOAT_EQ(out[0].x, 0.0f);
+  EXPECT_FLOAT_EQ(out[1].x, 3.0f);
+  EXPECT_FLOAT_EQ(out[2].x, 6.0f);
+  EXPECT_FLOAT_EQ(out[3].x, 9.0f);
+}
+
+TEST(Pointcloud2Downsample, KeepAllWhenUnderMaxPointCount) {
+  const StoragePacket pkg = MakePacket(5);
+  const auto out = BuildDownsampledLivoxPoints(pkg, 1, 10);
+
+  ASSERT_EQ(out.size(), 5u);
+  EXPECT_FLOAT_EQ(out[4].x, 4.0f);
+}
+
+TEST(Pointcloud2Downsample, SatisfyMaxPointCountEvenWhenStepIsSmall) {
+  const StoragePacket pkg = MakePacket(10);
+  const auto out = BuildDownsampledLivoxPoints(pkg, 2, 4);
+
+  ASSERT_EQ(out.size(), 4u);
+  EXPECT_FLOAT_EQ(out[0].x, 0.0f);
+  EXPECT_FLOAT_EQ(out[1].x, 3.0f);
+  EXPECT_FLOAT_EQ(out[2].x, 6.0f);
+  EXPECT_FLOAT_EQ(out[3].x, 9.0f);
 }
 
 }  // namespace

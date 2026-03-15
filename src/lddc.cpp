@@ -44,13 +44,14 @@ namespace livox_ros {
 #ifdef BUILDING_ROS1
 Lddc::Lddc(int format, int multi_topic, int data_src, int output_type,
     double frq, std::string &frame_id, uint32_t downsample_step,
-    bool lidar_bag, bool imu_bag)
+    uint32_t max_pointcloud2_points, bool lidar_bag, bool imu_bag)
     : transfer_format_(format),
       use_multi_topic_(multi_topic),
       data_src_(data_src),
       output_type_(output_type),
       publish_frq_(frq),
       pointcloud2_downsample_step_(NormalizeDownsampleStep(downsample_step)),
+      pointcloud2_max_points_(max_pointcloud2_points),
       frame_id_(frame_id),
       enable_lidar_bag_(lidar_bag),
       enable_imu_bag_(imu_bag) {
@@ -65,13 +66,15 @@ Lddc::Lddc(int format, int multi_topic, int data_src, int output_type,
 }
 #elif defined BUILDING_ROS2
 Lddc::Lddc(int format, int multi_topic, int data_src, int output_type,
-           double frq, std::string &frame_id, uint32_t downsample_step)
+           double frq, std::string &frame_id, uint32_t downsample_step,
+           uint32_t max_pointcloud2_points)
     : transfer_format_(format),
       use_multi_topic_(multi_topic),
       data_src_(data_src),
       output_type_(output_type),
       publish_frq_(frq),
       pointcloud2_downsample_step_(NormalizeDownsampleStep(downsample_step)),
+      pointcloud2_max_points_(max_pointcloud2_points),
       frame_id_(frame_id) {
   publish_period_ns_ = kNsPerSecond / publish_frq_;
   lds_ = nullptr;
@@ -318,7 +321,8 @@ void Lddc::InitPointcloud2Msg(const StoragePacket& pkg, PointCloud2& cloud, uint
   #endif
 
   const std::vector<LivoxPointXyzrtlt> points =
-      BuildDownsampledLivoxPoints(pkg, pointcloud2_downsample_step_);
+      BuildDownsampledLivoxPoints(pkg, pointcloud2_downsample_step_,
+                                  pointcloud2_max_points_);
   cloud.width = static_cast<uint32_t>(points.size());
   cloud.row_step = cloud.width * cloud.point_step;
 

@@ -73,10 +73,12 @@ class Lddc final {
  public:
 #ifdef BUILDING_ROS1
   Lddc(int format, int multi_topic, int data_src, int output_type, double frq,
-      std::string &frame_id, uint32_t downsample_step, bool lidar_bag, bool imu_bag);
+      std::string &frame_id, uint32_t downsample_step,
+      uint32_t max_pointcloud2_points, bool lidar_bag, bool imu_bag);
 #elif defined BUILDING_ROS2
   Lddc(int format, int multi_topic, int data_src, int output_type, double frq,
-      std::string &frame_id, uint32_t downsample_step);
+      std::string &frame_id, uint32_t downsample_step,
+      uint32_t max_pointcloud2_points);
 #endif
   ~Lddc();
 
@@ -139,6 +141,7 @@ class Lddc final {
   double publish_frq_;
   uint32_t publish_period_ns_;
   uint32_t pointcloud2_downsample_step_;
+  uint32_t pointcloud2_max_points_;
   std::string frame_id_;
 
 #ifdef BUILDING_ROS1

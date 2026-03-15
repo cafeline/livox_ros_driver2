@@ -36,7 +36,8 @@ namespace livox_ros {
 uint32_t NormalizeDownsampleStep(uint32_t downsample_step);
 
 std::vector<LivoxPointXyzrtlt> BuildDownsampledLivoxPoints(
-    const StoragePacket& pkg, uint32_t downsample_step);
+    const StoragePacket& pkg, uint32_t downsample_step,
+    uint32_t max_pointcloud2_points);
 
 }  // namespace livox_ros
 

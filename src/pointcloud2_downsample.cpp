@@ -24,6 +24,8 @@
 
 #include "pointcloud2_downsample.h"
 
+#include <algorithm>
+
 namespace livox_ros {
 
 uint32_t NormalizeDownsampleStep(uint32_t downsample_step) {
@@ -31,12 +33,20 @@ uint32_t NormalizeDownsampleStep(uint32_t downsample_step) {
 }
 
 std::vector<LivoxPointXyzrtlt> BuildDownsampledLivoxPoints(
-    const StoragePacket& pkg, uint32_t downsample_step) {
-  const uint32_t normalized_step = NormalizeDownsampleStep(downsample_step);
+    const StoragePacket& pkg, uint32_t downsample_step,
+    uint32_t max_pointcloud2_points) {
+  uint32_t normalized_step = NormalizeDownsampleStep(downsample_step);
 
   size_t points_num = pkg.points.size();
   if (pkg.points_num < points_num) {
     points_num = pkg.points_num;
+  }
+
+  if (max_pointcloud2_points > 0 &&
+      points_num > static_cast<size_t>(max_pointcloud2_points)) {
+    const uint32_t step_from_max = static_cast<uint32_t>(
+        (points_num + max_pointcloud2_points - 1) / max_pointcloud2_points);
+    normalized_step = std::max(normalized_step, step_from_max);
   }
 
   std::vector<LivoxPointXyzrtlt> points;
